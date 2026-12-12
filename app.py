@@ -4,7 +4,57 @@ import pandas as pd
 from datetime import datetime
 from urllib.parse import quote
 
-st.set_page_config(page_title="Parfums Arabes AIMS", page_icon="🌸")
+st.set_page_config(page_title="Parfums Arabes AIMS", page_icon="🌸", layout="wide")
+
+# ---------- Style : fond doré et cartes élégantes ----------
+st.markdown("""
+<style>
+/* Fond de la page */
+.stApp {
+    background: linear-gradient(160deg, #fdf6ec 0%, #f6e3c5 50%, #ecd2a8 100%);
+}
+/* Menu de gauche */
+[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #3b2314 0%, #5c3a21 100%);
+}
+[data-testid="stSidebar"] * { color: #f6e3c5 !important; }
+/* Titres */
+h1, h2, h3 { color: #5c3a21 !important; font-family: Georgia, serif; }
+/* Cartes des parfums */
+[data-testid="stVerticalBlockBorderWrapper"] {
+    background: rgba(255, 255, 255, 0.75);
+    border-radius: 18px !important;
+    border: 1px solid #d4a857 !important;
+    box-shadow: 0 4px 14px rgba(92, 58, 33, 0.15);
+}
+/* Bandeau d'accueil */
+.bandeau {
+    background: linear-gradient(120deg, #3b2314, #8a5a2b);
+    color: #fdf6ec; padding: 28px; border-radius: 20px;
+    text-align: center; margin-bottom: 20px;
+}
+.bandeau h1 { color: #f3c969 !important; margin: 0; }
+/* Image de remplacement (quand il n'y a pas de photo) */
+.flacon {
+    height: 170px; border-radius: 14px; display: flex;
+    align-items: center; justify-content: center; font-size: 70px;
+}
+.prix { color: #8a5a2b; font-size: 22px; font-weight: bold; }
+.badge {
+    background: #f3c969; color: #3b2314; padding: 3px 10px;
+    border-radius: 12px; font-size: 13px; margin-right: 5px;
+}
+</style>
+""", unsafe_allow_html=True)
+
+# Couleur et emoji pour chaque senteur (utilisés quand il n'y a pas de photo)
+style_senteur = {
+    "Oud":    {"emoji": "🪵", "couleur": "linear-gradient(135deg, #3b2314, #8a5a2b)"},
+    "Musc":   {"emoji": "🤍", "couleur": "linear-gradient(135deg, #d9cfc1, #f7f2ea)"},
+    "Sucré":  {"emoji": "🍯", "couleur": "linear-gradient(135deg, #f7b8c8, #fde2e8)"},
+    "Frais":  {"emoji": "🍋", "couleur": "linear-gradient(135deg, #9fd8cb, #e3f6f1)"},
+    "Fruité": {"emoji": "🍑", "couleur": "linear-gradient(135deg, #f9b27a, #fde3cc)"},
+}
 
 # ---------- 0. Tes réglages ----------
 MON_NUMERO = "221XXXXXXXXX"  # ton numéro WhatsApp, sans + ni espaces (ex : 221771234567)
@@ -37,7 +87,8 @@ conn.commit()
 # ⚠️ Les PRIX sont des exemples : remplace-les par TES prix de vente.
 # Supprime les parfums que tu n'as pas en stock.
 # senteur : Oud, Musc, Sucré, Frais, Fruité
-# image : colle le lien d'une photo (idéalement prise par toi), ou laisse ""
+# image : mets tes photos dans un dossier "images" sur GitHub et écris par exemple "images/yara.jpg"
+#         (ou colle un lien de photo). Si tu laisses "", une jolie carte colorée s'affiche à la place.
 catalogue = [
     # --- Oud ---
     {"nom": "Oud Al Malik Casanova", "senteur": "Oud", "format": "Petit flacon", "prix": 5000, "image": ""},
@@ -67,15 +118,20 @@ menu = st.sidebar.radio("Menu", ["Catalogue", "Commander", "Tableau de bord"])
 
 # ---------- Page Catalogue ----------
 if menu == "Catalogue":
-    st.title("🌸 Parfums arabes à petits prix")
-    st.write("Oud, musc, sucré, frais… Sentir bon sans se ruiner, livré à AIMS.")
+    st.markdown("""
+    <div class="bandeau">
+        <h1>✨ Parfums Arabes AIMS ✨</h1>
+        <p>Oud, musc, sucré, frais… Sentir bon sans se ruiner, livré à AIMS.</p>
+    </div>
+    """, unsafe_allow_html=True)
     st.caption("💡 Un décant = un petit flacon de 5 ml rempli à partir du vrai parfum. Idéal pour tester !")
 
     # Filtres
     senteurs = ["Toutes"] + sorted(catalogue_df["senteur"].unique().tolist())
-    choix_senteur = st.selectbox("Quelle senteur aimes-tu ?", senteurs)
+    f1, f2 = st.columns(2)
+    choix_senteur = f1.selectbox("Quelle senteur aimes-tu ?", senteurs)
     prix_max_catalogue = int(catalogue_df["prix"].max())
-    prix_max = st.slider("Budget maximum (FCFA)", 1000, prix_max_catalogue, 5000, step=500)
+    prix_max = f2.slider("Budget maximum (FCFA)", 1000, prix_max_catalogue, 5000, step=500)
 
     resultats = catalogue_df[catalogue_df["prix"] <= prix_max]
     if choix_senteur != "Toutes":
@@ -85,13 +141,27 @@ if menu == "Catalogue":
     if len(resultats) == 0:
         st.info("Aucun parfum ne correspond. Augmente ton budget ou change de senteur.")
 
+    # Affichage en grille : 3 parfums par ligne
+    colonnes = st.columns(3)
+    numero = 0
     for i, p in resultats.iterrows():
-        st.subheader(p["nom"])
-        if p["image"] != "":
-            st.image(p["image"], width=200)
-        st.write("Senteur :", p["senteur"], "  |  Format :", p["format"])
-        st.write("**Prix :", p["prix"], "FCFA**")
-        st.divider()
+        with colonnes[numero % 3]:
+            with st.container(border=True):
+                if p["image"] != "":
+                    st.image(p["image"], use_container_width=True)
+                else:
+                    s = style_senteur.get(p["senteur"], {"emoji": "🌸", "couleur": "#f3c969"})
+                    st.markdown(
+                        f'<div class="flacon" style="background:{s["couleur"]}">{s["emoji"]}</div>',
+                        unsafe_allow_html=True,
+                    )
+                st.markdown(f"#### {p['nom']}")
+                st.markdown(
+                    f'<span class="badge">{p["senteur"]}</span><span class="badge">{p["format"]}</span>',
+                    unsafe_allow_html=True,
+                )
+                st.markdown(f'<p class="prix">{p["prix"]} FCFA</p>', unsafe_allow_html=True)
+        numero = numero + 1
 
 # ---------- Page Commander ----------
 elif menu == "Commander":
