@@ -57,7 +57,7 @@ style_senteur = {
 }
 
 # ---------- 0. Tes réglages ----------
-MON_NUMERO = "221XXXXXXXXX"  # ton numéro WhatsApp, sans + ni espaces (ex : 221771234567)
+MON_NUMERO = "+221 778125366"  # ton numéro WhatsApp, sans + ni espaces (ex : 221771234567)
 
 # Le mot de passe est lu dans les "Secrets" de Streamlit Cloud.
 # Sur ton ordinateur, c'est "aims2026" qui est utilisé.
