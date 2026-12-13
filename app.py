@@ -15,12 +15,12 @@ MON_NUMERO = "221778125366"  # ton numéro WhatsApp, sans + ni espaces (ex : 221
 # Deux mots de passe : un pour toi (tableau de bord), un pour la personne qui gère le stock.
 # En ligne, ils sont lus dans les "Secrets" de Streamlit Cloud.
 try:
-    MOT_DE_PASSE = st.secrets["310109"]
+    MOT_DE_PASSE = st.secrets[310109]
 except Exception:
     MOT_DE_PASSE = "aims2026"
 
 try:
-    MOT_DE_PASSE_STOCK = st.secrets["2512"]
+    MOT_DE_PASSE_STOCK = st.secrets[2512]
 except Exception:
     MOT_DE_PASSE_STOCK = "stock2026"
 
